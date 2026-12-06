@@ -1,0 +1,11 @@
+const { chromium } = require('./browser/node_modules/playwright')
+;(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+  await page.goto('http://127.0.0.1:5173/presente/#quarto', { waitUntil: 'domcontentloaded' })
+  await page.locator('#qrIntroSkip').tap()
+  await page.locator('.room-art').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  await page.screenshot({path:'work/room-current.png', fullPage:false})
+  await browser.close()
+})().catch(e=>{console.error(e);process.exit(1)})

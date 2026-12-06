@@ -1,0 +1,11 @@
+const { chromium } = require('./browser/node_modules/playwright')
+;(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  await page.goto('http://127.0.0.1:5173/presente/#galeria', { waitUntil: 'domcontentloaded' })
+  await page.locator('#qrIntroSkip').tap()
+  await page.locator('#galleryOpen').click()
+  const state = await page.evaluate(() => ({ open: document.querySelector('#albumDetails').open, count: document.querySelectorAll('#albumGrid [data-photo]').length, preview: Boolean(document.querySelector('.gallery-teaser img')) }))
+  console.log(JSON.stringify(state))
+  await browser.close()
+})().catch(error => { console.error(error); process.exit(1) })
